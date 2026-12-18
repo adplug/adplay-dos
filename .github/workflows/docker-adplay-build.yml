@@ -21,7 +21,7 @@ jobs:
           uses: actions/checkout@v7
           with:
             repository: 'adplug/adplug'
-            ref: 'master' # TODO: Replace with new AdPlug tagged version when released
+            ref: 'fddfc948502240ba34a3778c1524758e37165dbc' # TODO: Replace with new AdPlug tagged version when released
             path: adplug
         - name: Checkout libbinio
           uses: actions/checkout@v7
