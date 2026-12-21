@@ -445,6 +445,34 @@ static void refresh_songdesc(CTxtWnd &w)
   in_help = false;
 }
 
+static void refresh_metadata()
+  /* Refreshes everything we want to know about the song being played. */
+{
+  // Update view with file information
+  unsigned int i;
+  char ins[20];
+
+  // Update titlebar
+  titlebar.erase();
+  titlebar.outtext("File Type: "); titlebar.puts(p->gettype().c_str());
+  titlebar.outtext("Title    : "); titlebar.puts(p->gettitle().c_str());
+  titlebar.outtext("Author   : "); titlebar.puts(p->getauthor().c_str());
+  titlebar.update();
+
+  refresh_songdesc(infownd);      // Update "Song Info" window
+
+  // Update instruments window
+  instwnd.erase();
+  for(i=0;i<p->getinstruments();i++) {
+    sprintf(ins,"%3d\xB3",i+1);  // \xB3 is window box vertical bar character, in code page 437, unicode representation: │
+    instwnd.outtext(ins);
+    instwnd.puts(p->getinstrument(i).c_str());
+  }
+  sprintf(ins,"%d Instruments",p->getinstruments());
+  instwnd.setcaption(ins);
+  instwnd.update();
+}
+
 static void refresh_volbars(CBarWnd &w, CAnalopl &opl)
   /* Refreshes the "Volume Bars" window, using the analyzing hardware OPL
    * output driver.
@@ -586,29 +614,8 @@ static void play(char *fn)
 
   dopoll = true;	// ...End Critical section (resume timer)
 
-  // Update view with file information
-  unsigned int i;
-  char ins[20];
-
-  // Update titlebar
-  titlebar.erase();
-  titlebar.outtext("File Type: "); titlebar.puts(p->gettype().c_str());
-  titlebar.outtext("Title    : "); titlebar.puts(p->gettitle().c_str());
-  titlebar.outtext("Author   : "); titlebar.puts(p->getauthor().c_str());
-  titlebar.update();
-
-  refresh_songdesc(infownd);      // Update "Song Info" window
-
-  // Update instruments window
-  instwnd.erase();
-  for(i=0;i<p->getinstruments();i++) {
-    sprintf(ins,"%3d\xB3",i+1);  // \xB3 is window box vertical bar character, in code page 437, unicode representation: │
-    instwnd.outtext(ins);
-    instwnd.puts(p->getinstrument(i).c_str());
-  }
-  sprintf(ins,"%d Instruments",p->getinstruments());
-  instwnd.setcaption(ins);
-  instwnd.update();
+  // Update song metadata
+  refresh_metadata();
 
   dbg_printf("--- play() ---\n");
 }
@@ -951,6 +958,7 @@ int main(int argc, char *argv[])
 	  p->rewind(subsong);
 	  last_ms = time_ms = 0.0f;
 	  dopoll = true;	// ...End critical section
+	  refresh_metadata();
 	}
 	break;
       case 77:	// [Right Arrow] - next subsong
@@ -961,6 +969,7 @@ int main(int argc, char *argv[])
 	  p->rewind(subsong);
 	  last_ms = time_ms = 0.0f;
 	  dopoll = true;	// ...End critical section
+	  refresh_metadata();
 	}
 	break;
       case 73:        // [Page Up] - scroll up half window
