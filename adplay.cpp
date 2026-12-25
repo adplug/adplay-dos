@@ -515,6 +515,7 @@ static void fast_forward(const unsigned int ms)
 
   if(!p) return;  // Are we actually playing?
 
+  dopoll = false; while(inpoll) ; // Critical section... (pause timer IRQ)
   opl.setquiet();
 
   for(ff=0;ff<ms;ff+=1000/p->getrefresh())
@@ -522,6 +523,7 @@ static void fast_forward(const unsigned int ms)
 
   time_ms += ff;
   opl.setquiet(false);
+  dopoll = true;	// ...End critical section (resume timer IRQ)
 }
 
 static char *extract(char *newfn, archive *a, char *oldfn)
@@ -881,6 +883,7 @@ int main(int argc, char *argv[])
 	case 1:	// auto-rewind
 	  dopoll = false; while(inpoll) ;	// critical section...
 	  p->rewind(subsong);
+	  firsttime = true;
 	  last_ms = time_ms = 0.0f;
 	  dopoll = true;	// ...End critical section
 	  break;
