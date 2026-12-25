@@ -109,6 +109,8 @@ static volatile bool dopoll = false;             // Flag set if timer processing
 static char *tmpfn = 0;                          // Unique, temporary filename
 static bool in_help;                             // Flag set when help is displayed
 static volatile bool firsttime = true;           // First time playing flag for each song
+static float oldfreq = 18.2f;                    // Last player refresh rate
+static unsigned int del = 0, wait = 0;           // Pseudo-timer divider counters
 static int onsongend = 0;                        // What to do on song end
 
 // Debug precautions
@@ -149,9 +151,6 @@ static void poll_player(void)
    * only at the last waiting cycle.
    */
 {
-  static float            oldfreq=18.2f;
-  static unsigned int	del=0,wait=0;
-
   if(!dopoll) return;	// Timer interrupt processing enabled?
   if(!p) return;	// no player in memory means we're not playing
   if(inpoll) return; else inpoll = true;  // Running...
@@ -587,6 +586,8 @@ static void stop()
   dopoll = false; while(inpoll) ;         // Wait for timer routine
   delete p; p = 0;
   opl.init();
+  oldfreq = 18.2f;
+  del = wait = 0;
   dopoll = true;
 }
 
